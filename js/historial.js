@@ -1,19 +1,27 @@
+import { crearElemento } from "./dom.js";
 import { formatoPrecio } from "./comun.js";
 
 const caja = document.getElementById("boxhistorial");
 const historial = JSON.parse(localStorage.getItem("historial")) || [];
 
+caja.replaceChildren();
 if (historial.length === 0) {
-  caja.innerHTML = `<p class="vacio">Todavía no hiciste ninguna compra.</p>`;
+  caja.append(crearElemento("p", "vacio", "Todavía no hiciste ninguna compra."));
 }
 historial.forEach((compra, i) => {
-  const item = document.createElement("article");
-  item.className = "compra";
-  item.innerHTML = `
-    <header><h3>Compra #${historial.length - i}</h3><time>${new Date(compra.fecha).toLocaleString("es-AR")}</time></header>
-    <ul>${compra.productos.map(p => `<li><span>${p.cantidad} × ${p.nombre}</span><span>${formatoPrecio(p.precio)}</span></li>`).join("")}</ul>
-    <footer>Total: <strong>${formatoPrecio(compra.total)}</strong></footer>`;
-  caja.appendChild(item);
+  const item = crearElemento("article", "compra");
+  const encabezado = crearElemento("header");
+  encabezado.append(crearElemento("h3", "", `Compra #${historial.length - i}`), crearElemento("time", "", new Date(compra.fecha).toLocaleString("es-AR")));
+  const lista = crearElemento("ul");
+  for (const producto of compra.productos) {
+    const fila = crearElemento("li");
+    fila.append(crearElemento("span", "", `${producto.cantidad} × ${producto.nombre}`), crearElemento("span", "", formatoPrecio(producto.precio)));
+    lista.append(fila);
+  }
+  const pie = crearElemento("footer", "", "Total: ");
+  pie.append(crearElemento("strong", "", formatoPrecio(compra.total)));
+  item.append(encabezado, lista, pie);
+  caja.append(item);
 });
 
 document.getElementById("borrarhistorial").addEventListener("click", () => {

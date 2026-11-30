@@ -39,3 +39,18 @@ img/                  Imágenes
 
 ## Autores
 Grupo — Academia de Fútbol Elite · 2026
+
+## Corrección de la creación de contenido
+Esta versión reemplaza la creación de contenido mediante cadenas HTML en el catálogo, el detalle, el carrito y el historial.
+- `document.createElement` crea cada elemento.
+- `textContent` coloca nombres, descripciones e importes como texto, sin interpretarlos como etiquetas HTML.
+- `append` agrega los nodos y `replaceChildren` limpia o reemplaza su contenido.
+- `addEventListener` conserva los eventos de los botones.
+- `js/dom.js` reúne las funciones de creación compartidas.
+
+Para explicar en la presentación: «Creamos los elementos con createElement y colocamos los datos con textContent. Así, los textos de Firebase no se interpretan como HTML».
+
+Se verificó la lectura real desde Firebase y el recorrido hasta el carrito con recarga. La confirmación de compra y el descuento de vacantes se probaron con Firebase simulado para no modificar registros reales. No se agregó una pasarela de pago ni se cambiaron las reglas de Firebase.
+
+### Ejecutar la prueba de regresión
+Instalar Python y Playwright (`pip install playwright` y `playwright install chromium`). Desde la carpeta del proyecto, servir los archivos con `python -m http.server 8091` y, en otra terminal, ejecutar `python tests/comprobar_dom.py`. Las operaciones de Firebase de esta prueba son simuladas.

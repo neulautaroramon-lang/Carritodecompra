@@ -1,3 +1,4 @@
+import { crearElemento, crearImagen, crearEnlace } from "./dom.js";
 import { leerCarrito, guardarCarrito, formatoPrecio, aviso } from "./comun.js";
 
 const productojson = JSON.parse(localStorage.getItem("producto"));
@@ -6,29 +7,46 @@ let contar = 0;
 
 const cargar = () => {
   if (!productojson) {
-    caja.innerHTML = `<p class="vacio">No elegiste ningún programa. <a href="index.html">Volver al inicio</a></p>`;
+    const mensaje = crearElemento("p", "vacio", "No elegiste ningún programa. ");
+    mensaje.append(crearEnlace("index.html", "Volver al inicio"));
+    caja.replaceChildren(mensaje);
     return;
   }
   const yaEnCarrito = leerCarrito().find(p => p.id === productojson.id)?.cantidad || 0;
-  caja.innerHTML = `
-    <div class="detalle-img"><img src="${productojson.imagen}" alt="${productojson.nombre}"></div>
-    <div class="detalle-info">
-      <span class="chip">${productojson.categoria ?? "Programa"}</span>
-      <h2>${productojson.nombre}</h2>
-      <p>${productojson.descripcion}</p>
-      <h3>${formatoPrecio(productojson.precio)} <small>/ mes</small></h3>
-      <p class="vacantes">Vacantes disponibles: ${productojson.stock}${yaEnCarrito ? ` · ya tenés ${yaEnCarrito} en el carrito` : ""}</p>
-      <div id="boxcontador">
-        <button id="btnrestar" aria-label="Restar">−</button>
-        <p id="contador">0</p>
-        <button id="btnsumar" aria-label="Sumar">+</button>
-      </div>
-      <p id="subtotal">Subtotal: ${formatoPrecio(0)}</p>
-      <button id="btnagregar" class="btn btn-verde">Agregar al carrito</button>
-    </div>`;
-  document.getElementById("btnrestar").addEventListener("click", restar);
-  document.getElementById("btnsumar").addEventListener("click", sumar);
-  document.getElementById("btnagregar").addEventListener("click", agregar);
+  const imagen = crearElemento("div", "detalle-img");
+  imagen.append(crearImagen(productojson.imagen, productojson.nombre));
+  const info = crearElemento("div", "detalle-info");
+  const precio = crearElemento("h3", "", formatoPrecio(productojson.precio) + " ");
+  precio.append(crearElemento("small", "", "/ mes"));
+  const controles = crearElemento("div");
+  controles.id = "boxcontador";
+  const restarBoton = crearElemento("button", "", "−");
+  restarBoton.id = "btnrestar";
+  restarBoton.type = "button";
+  restarBoton.setAttribute("aria-label", "Restar");
+  restarBoton.addEventListener("click", restar);
+  const contador = crearElemento("p", "", "0");
+  contador.id = "contador";
+  const sumarBoton = crearElemento("button", "", "+");
+  sumarBoton.id = "btnsumar";
+  sumarBoton.type = "button";
+  sumarBoton.setAttribute("aria-label", "Sumar");
+  sumarBoton.addEventListener("click", sumar);
+  controles.append(restarBoton, contador, sumarBoton);
+  const subtotal = crearElemento("p", "", "Subtotal: " + formatoPrecio(0));
+  subtotal.id = "subtotal";
+  const agregarBoton = crearElemento("button", "btn btn-verde", "Agregar al carrito");
+  agregarBoton.id = "btnagregar";
+  agregarBoton.type = "button";
+  agregarBoton.addEventListener("click", agregar);
+  info.append(
+    crearElemento("span", "chip", productojson.categoria ?? "Programa"),
+    crearElemento("h2", "", productojson.nombre),
+    crearElemento("p", "", productojson.descripcion), precio,
+    crearElemento("p", "vacantes", `Vacantes disponibles: ${productojson.stock}${yaEnCarrito ? ` · ya tenés ${yaEnCarrito} en el carrito` : ""}`),
+    controles, subtotal, agregarBoton
+  );
+  caja.replaceChildren(imagen, info);
 };
 
 const refrescar = () => {

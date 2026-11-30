@@ -1,3 +1,4 @@
+import { crearElemento, crearImagen, crearEnlace } from "./dom.js";
 import { db, firebaseConfigurado } from "./firebase-config.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { formatoPrecio, aviso } from "./comun.js";
@@ -18,31 +19,29 @@ const obtenerProductos = async () => {
 };
 
 const dibujar = (lista) => {
-  contenedor.innerHTML = "";
+  contenedor.replaceChildren();
   if (lista.length === 0) {
-    contenedor.innerHTML = `<p class="vacio">No hay programas cargados. Usá <a href="subir-productos.html">subir-productos.html</a> para cargarlos en Firebase.</p>`;
+    const mensaje = crearElemento("p", "vacio", "No hay programas cargados. Usá ");
+    mensaje.append(crearEnlace("subir-productos.html", "subir-productos.html"), " para cargarlos en Firebase.");
+    contenedor.append(mensaje);
     return;
   }
-  for (let producto of lista) {
-    const tarjeta = document.createElement("article");
-    tarjeta.className = "card";
-    tarjeta.innerHTML = `
-      <div class="card-img">
-        <img src="${producto.imagen}" alt="${producto.nombre}" loading="lazy">
-        <span class="chip">${producto.categoria ?? "Programa"}</span>
-      </div>
-      <div class="card-body">
-        <h2>${producto.nombre}</h2>
-        <p>${producto.descripcion}</p>
-        <div class="card-pie">
-          <strong>${formatoPrecio(producto.precio)}</strong>
-          <span class="vacantes">${producto.stock} vacantes</span>
-        </div>
-        <button class="btn btn-verde btndetalle">Ver detalle</button>
-      </div>`;
-    tarjeta.querySelector(".btndetalle").addEventListener("click", () => verdetalle(producto.id));
-    contenedor.appendChild(tarjeta);
+  const fragmento = document.createDocumentFragment();
+  for (const producto of lista) {
+    const tarjeta = crearElemento("article", "card");
+    const imagen = crearElemento("div", "card-img");
+    imagen.append(crearImagen(producto.imagen, producto.nombre, true), crearElemento("span", "chip", producto.categoria ?? "Programa"));
+    const cuerpo = crearElemento("div", "card-body");
+    const pie = crearElemento("div", "card-pie");
+    pie.append(crearElemento("strong", "", formatoPrecio(producto.precio)), crearElemento("span", "vacantes", `${producto.stock} vacantes`));
+    const boton = crearElemento("button", "btn btn-verde btndetalle", "Ver detalle");
+    boton.type = "button";
+    boton.addEventListener("click", () => verdetalle(producto.id));
+    cuerpo.append(crearElemento("h2", "", producto.nombre), crearElemento("p", "", producto.descripcion), pie, boton);
+    tarjeta.append(imagen, cuerpo);
+    fragmento.append(tarjeta);
   }
+  contenedor.append(fragmento);
 };
 
 const verdetalle = (idproducto) => {
@@ -58,13 +57,13 @@ document.getElementById("buscador").addEventListener("input", (e) => {
 });
 
 const cargar = async () => {
-  contenedor.innerHTML = `<p class="vacio">Cargando programas desde Firebase...</p>`;
+  contenedor.replaceChildren(crearElemento("p", "vacio", "Cargando programas desde Firebase..."));
   try {
     productos = await obtenerProductos();
     dibujar(productos);
   } catch (error) {
     console.error(error);
-    contenedor.innerHTML = `<p class="vacio">No se pudieron cargar los programas. Revisá la configuración de Firebase.</p>`;
+    contenedor.replaceChildren(crearElemento("p", "vacio", "No se pudieron cargar los programas. Revisá la configuración de Firebase."));
     aviso("Error al conectar con Firebase", "error");
   }
 };

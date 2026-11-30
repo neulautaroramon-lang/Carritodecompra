@@ -1,3 +1,4 @@
+import { crearElemento, crearImagen, crearEnlace } from "./dom.js";
 import { db, firebaseConfigurado } from "./firebase-config.js";
 import { collection, doc, runTransaction } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 import { leerCarrito, guardarCarrito, formatoPrecio, aviso } from "./comun.js";
@@ -12,22 +13,32 @@ export const calcularTotal = (carrito) => carrito.reduce((acc, p) => acc + p.pre
 
 const cargar = () => {
   const carrito = leerCarrito();
-  lista.innerHTML = "";
+  lista.replaceChildren();
   if (carrito.length === 0) {
-    lista.innerHTML = `<tr><td colspan="6" class="vacio">Tu carrito está vacío. <a href="index.html">Ver programas</a></td></tr>`;
+    const fila = crearElemento("tr");
+    const celda = crearElemento("td", "vacio", "Tu carrito está vacío. ");
+    celda.colSpan = 6;
+    celda.append(crearEnlace("index.html", "Ver programas"));
+    fila.append(celda);
+    lista.append(fila);
   }
-  for (let producto of carrito) {
-    const fila = document.createElement("tr");
+  for (const producto of carrito) {
+    const fila = crearElemento("tr");
     fila.id = producto.id;
-    fila.innerHTML = `
-      <td><img src="${producto.imagen}" alt="${producto.nombre}"></td>
-      <td>${producto.nombre}</td>
-      <td>${producto.cantidad}</td>
-      <td>${formatoPrecio(producto.precio_unitario ?? producto.precio / producto.cantidad)}</td>
-      <td><strong>${formatoPrecio(producto.precio)}</strong></td>
-      <td><button class="btn-eliminar" title="Eliminar">✕</button></td>`;
-    fila.querySelector(".btn-eliminar").addEventListener("click", () => eliminarProducto(producto.id));
-    lista.appendChild(fila);
+    const imagen = crearElemento("td");
+    imagen.append(crearImagen(producto.imagen, producto.nombre));
+    const subtotal = crearElemento("td");
+    subtotal.append(crearElemento("strong", "", formatoPrecio(producto.precio)));
+    const acciones = crearElemento("td");
+    const eliminar = crearElemento("button", "btn-eliminar", "✕");
+    eliminar.type = "button";
+    eliminar.title = "Eliminar";
+    eliminar.setAttribute("aria-label", "Eliminar " + producto.nombre);
+    eliminar.addEventListener("click", () => eliminarProducto(producto.id));
+    acciones.append(eliminar);
+    fila.append(imagen, crearElemento("td", "", producto.nombre), crearElemento("td", "", producto.cantidad),
+      crearElemento("td", "", formatoPrecio(producto.precio_unitario ?? producto.precio / producto.cantidad)), subtotal, acciones);
+    lista.append(fila);
   }
   const cantidad = carrito.reduce((a, p) => a + p.cantidad, 0);
   document.getElementById("cantidadtotal").textContent = cantidad;
