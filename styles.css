@@ -34,6 +34,9 @@ nav a:hover{color:var(--verde)}
 input,textarea{font:inherit;background:var(--tarjeta);border:1px solid var(--borde);color:var(--texto);padding:12px 16px;border-radius:12px;outline:none}
 input:focus,textarea:focus{border-color:var(--verde)}
 
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 26px}
+.filtro{font:inherit;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;padding:8px 16px;border-radius:99px;border:1px solid var(--borde);background:var(--tarjeta);color:var(--texto);cursor:pointer}
+.filtro:hover{border-color:var(--verde)} .filtro[aria-pressed="true"]{background:var(--verde);color:var(--fondo);border-color:var(--verde)}
 /* Tarjetas */
 .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
 .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
