@@ -50,16 +50,38 @@ const verdetalle = (idproducto) => {
   window.location.href = "detalles.html";
 };
 
-// Buscador
-document.getElementById("buscador").addEventListener("input", (e) => {
-  const q = e.target.value.toLowerCase();
-  dibujar(productos.filter(p => p.nombre.toLowerCase().includes(q)));
-});
+// Buscador + filtro por categoría (se combinan)
+let categoriaActiva = "Todos";
+const buscador = document.getElementById("buscador");
+const aplicarFiltros = () => {
+  const q = buscador.value.toLowerCase();
+  dibujar(productos.filter(p =>
+    p.nombre.toLowerCase().includes(q) &&
+    (categoriaActiva === "Todos" || p.categoria === categoriaActiva)));
+};
+buscador.addEventListener("input", aplicarFiltros);
+
+const dibujarFiltros = () => {
+  const caja = document.getElementById("filtros");
+  const categorias = ["Todos", ...new Set(productos.map(p => p.categoria).filter(Boolean))];
+  caja.replaceChildren(...categorias.map(cat => {
+    const b = crearElemento("button", "filtro", cat);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(cat === categoriaActiva));
+    b.addEventListener("click", () => {
+      categoriaActiva = cat;
+      caja.querySelectorAll(".filtro").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      aplicarFiltros();
+    });
+    return b;
+  }));
+};
 
 const cargar = async () => {
   contenedor.replaceChildren(crearElemento("p", "vacio", "Cargando programas desde Firebase..."));
   try {
     productos = await obtenerProductos();
+    dibujarFiltros();
     dibujar(productos);
   } catch (error) {
     console.error(error);
