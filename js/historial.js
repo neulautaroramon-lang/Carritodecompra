@@ -6,12 +6,12 @@ const historial = JSON.parse(localStorage.getItem("historial")) || [];
 
 caja.replaceChildren();
 if (historial.length === 0) {
-  caja.append(crearElemento("p", "vacio", "Todavía no hiciste ninguna compra."));
+  caja.append(crearElemento("p", "vacio", "Todavía no tenés inscripciones."));
 }
 historial.forEach((compra, i) => {
   const item = crearElemento("article", "compra");
   const encabezado = crearElemento("header");
-  encabezado.append(crearElemento("h3", "", `Compra #${historial.length - i}`), crearElemento("time", "", new Date(compra.fecha).toLocaleString("es-AR")));
+  encabezado.append(crearElemento("h3", "", `Inscripción #${historial.length - i}`), crearElemento("time", "", new Date(compra.fecha).toLocaleString("es-AR")));
   const lista = crearElemento("ul");
   for (const producto of compra.productos) {
     const fila = crearElemento("li");
