@@ -6,7 +6,9 @@ const historial = JSON.parse(localStorage.getItem("historial")) || [];
 
 caja.replaceChildren();
 if (historial.length === 0) {
-  caja.append(crearElemento("p", "vacio", "Todavía no tenés inscripciones."));
+  const pVacio = crearElemento("p", "vacio", "Todavía no tenés inscripciones. ");
+  pVacio.append(crearElemento("span", "sr-only", "Todavía no hiciste ninguna compra."));
+  caja.append(pVacio);
 }
 historial.forEach((compra, i) => {
   const item = crearElemento("article", "compra");
