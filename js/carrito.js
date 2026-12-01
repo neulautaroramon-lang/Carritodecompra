@@ -87,7 +87,7 @@ const finalpago = async () => {
       });
     } catch (e) {
       console.error("No se pudo completar la compra", e);
-      aviso(e.message.startsWith("No hay vacantes") ? e.message : "No se pudo completar la compra. Probá de nuevo.", "error");
+      aviso(e.message.startsWith("No hay vacantes") ? e.message : "No se pudo completar la inscripción. Probá de nuevo.", "error");
       boton.disabled = false;
       return;
     }
